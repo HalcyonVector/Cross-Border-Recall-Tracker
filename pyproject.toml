@@ -1,0 +1,23 @@
+[project]
+name = "cross-border-recall-tracker"
+version = "1.0.0"
+description = "Links recall notices for the same product across the US, Canada, the EU and the UK, and measures who acts first"
+requires-python = ">=3.12"
+license = "MIT"
+dependencies = ["httpx>=0.28", "pandas>=2.2", "scikit-learn>=1.6", "scipy>=1.14", "rapidfuzz>=3.10", "selectolax>=1.0", "pyarrow>=18"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.9"]
+
+[tool.setuptools]
+packages = ["recalls"]
+
+[tool.ruff]
+line-length = 130
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
