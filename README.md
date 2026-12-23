@@ -8,9 +8,9 @@ Built with Python, pandas and scikit-learn for the matching and analysis, and Re
 
 **Live page:** [halcyonvector.github.io/Cross-Border-Recall-Tracker](https://halcyonvector.github.io/Cross-Border-Recall-Tracker/)
 
-![The latest products recalled in more than one market drawn as a barcode with a band each for the US, Canada, EU and UK. Black bars acted first or within a week, red bars later, and a card reads out the selected product.](docs/screenshots/barcode.jpg)
+![A baggage scanner drawn as a conveyor belt. Closed boxes wait on either side and the one inside shows an X-ray drawing of a mountain bike marked "Falls and injuries". Below, day counters show that Canada acted on day 0, the US on day 7 and the UK on day 11, with no matching EU notice.](docs/screenshots/scanner.jpg)
 
-![Rows of lines, one per shared product, showing which of two regulators acted first and by how long. US and Canadian recalls pile up in the same week; other pairs are spread over months.](docs/screenshots/who-moves-first.jpg)
+![Four inspection trays for Canada, the UK, the US and the EU. A year after a recall in the US, most products are still specks in the US tray, hundreds of small product drawings have reached Canada, and a few dozen the UK and EU.](docs/screenshots/a-year-later.jpg)
 
 ---
 
@@ -36,25 +36,26 @@ Figures are for products first recalled since 2021, when all four sources overla
 
 ## Features
 
-### The barcode
+### The scanner
 
-- The latest products recalled in more than one market, one bar each, with a band per regulator. Black acted first or within a week, red acted later, blank has no matching notice.
-- Hover, drag or use the arrow keys to read the product, the dates and the official notices.
+- Real products recalled in more than one market pass through a baggage scanner one at a time. The box opens as an X-ray drawing, the scanner marks the hazard, and four counters run until each country's own notice came out.
+- The drawings show the kind of product, not the actual item. Colours follow baggage scanners: orange for cloth, wood and food-like matter, green for plastics, blue for metal.
+
+### Crossings
+
+- Every product recalled since 2021 on one screen, most of them in a single market.
+- A year in ten seconds: choose where a product was recalled first and watch the drawings leave on the day another market acted, with the share followed after 30 days, 90 days and a year.
+- The same drawings stacked by the days between two notices, for all six pairs of regulators. Point at one to read it.
 
 ### Product look-up
 
-- Search all 2,070 matched products by name and see each one as a time line, with a link to every notice. Searches are kept in the address, so they can be shared.
-
-### Who moves first, and who follows
-
-- Every shared product for all six pairs of regulators, placed by the days between the two notices.
-- The share of products followed within 30 days, 90 days or a year, for each direction.
+- Search all 2,070 matched products by name, take one out of its tray and see its time line with a link to every notice. Searches are kept in the address, so they can be shared.
 
 ### Known gaps
 
-- US and Canadian notices that state sales in the other country, by year, and the ones with no counterpart found.
+- Products with stated sales in the US or Canada and no counterpart notice found there, drawn next to their empty outline.
 
-### Open cases
+### Waiting now
 
 - Notices from the last 45 days with the chance that another regulator follows. Even the likeliest is about 15 in 100.
 
@@ -85,7 +86,7 @@ US federal data is in the public domain. Canadian data is used under the [Open G
 
 - **Collection and cleaning:** Python 3.12, httpx, selectolax, pandas
 - **Matching and models:** scikit-learn, SciPy, RapidFuzz
-- **Page:** React 19, Astryx, Vite, custom SVG charts
+- **Page:** React 19, Astryx, Vite, Canvas and SVG drawings
 - **Checks:** pytest, Ruff
 
 ---

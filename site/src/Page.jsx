@@ -1,36 +1,39 @@
+import { useEffect } from 'react';
 import { Theme } from '@astryxdesign/core/theme';
-import { ticketTheme } from './themes/ticket.js';
-import { Barcode } from './Barcode.jsx';
+import { scannerTheme } from './themes/scanner.js';
+import { Belt } from './Belt.jsx';
+import { Crossings } from './Crossings.jsx';
 import { Lookup } from './Lookup.jsx';
-import { Lags } from './Lags.jsx';
-import { Stated } from './Stated.jsx';
-import { Follow } from './Follow.jsx';
+import { Gaps } from './Gaps.jsx';
 import { Open } from './Open.jsx';
 import { Trust } from './Trust.jsx';
 import { Footer } from './Footer.jsx';
 
-export const Page = () => (
-  <Theme theme={ticketTheme} mode="light">
-    <a className="skip" href="#products">Skip to the products</a>
-    <header className="hero">
-      <div className="inner">
-        <nav aria-label="Sections">
-          <strong>Cross-Border Recall Tracker</strong>
-          <a href="#products">Products</a><a href="#first">Who is first</a><a href="#sold">Known gaps</a><a href="#follow">Who follows</a><a href="#open">Open now</a><a href="#checks">Checks</a>
-        </nav>
-        <h1>Recalled here today. There, when?</h1>
-        <p className="lede">The same products, matched across four recall regulators.</p>
-        <Barcode />
+export function Page() {
+  // The sections do not exist yet when the browser looks for the one named in the address.
+  useEffect(() => { document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' }); }, []);
+  return (
+  <Theme theme={scannerTheme} mode="light">
+    <a className="skip" href="#crossings">Skip the animation</a>
+    <header className="top">
+      <nav className="inner" aria-label="Sections">
+        <strong>Cross-Border Recall Tracker</strong>
+        <a href="#crossings">Crossings</a><a href="#products">Products</a><a href="#sold">Known gaps</a><a href="#open">Waiting</a><a href="#checks">Checks</a>
+      </nav>
+      <div className="inner opening">
+        <h1>A recall stops at the border. The product may not.</h1>
+        <p>{'Real products recalled in more than one market, scanned in turn. Count the days until the other countries acted. Drawings show the kind of product, not the actual item.'}</p>
       </div>
+      <Belt />
     </header>
     <main>
+      <Crossings />
       <Lookup />
-      <Lags />
-      <Theme theme={ticketTheme} mode="dark"><Stated /></Theme>
-      <Follow />
+      <Gaps />
       <Open />
       <Trust />
     </main>
     <Footer />
   </Theme>
-);
+  );
+}

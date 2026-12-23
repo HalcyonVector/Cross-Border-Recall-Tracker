@@ -13,7 +13,7 @@
   "dependencies": {
     "@astryxdesign/core": "^0.7.33",
     "@astryxdesign/theme-neutral": "^0.7.33",
-    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource/b612": "^5.3.1",
     "@stylexjs/stylex": "^0.19.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

@@ -26,3 +26,50 @@ export function useUrlState(name, initial, allowed) {
   }, [name, value, initial]);
   return [value, setValue];
 }
+
+export function useReducedMotion() {
+  const [still, setStill] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  useEffect(() => {
+    const query = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const change = () => setStill(query.matches);
+    query.addEventListener('change', change);
+    return () => query.removeEventListener('change', change);
+  }, []);
+  return still;
+}
+
+// Runs draw(seconds since the last frame) on every frame, but only while the element is on screen.
+export function useFrames(ref, draw) {
+  const latest = useRef(draw);
+  useEffect(() => { latest.current = draw; });
+  useEffect(() => {
+    let frame = 0;
+    let before = 0;
+    const tick = (now) => {
+      latest.current(Math.min((now - before) / 1000, 0.05));
+      before = now;
+      frame = requestAnimationFrame(tick);
+    };
+    const watch = new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(frame);
+      if (!entry.isIntersecting) return;
+      before = performance.now();
+      frame = requestAnimationFrame(tick);
+    });
+    watch.observe(ref.current);
+    return () => { watch.disconnect(); cancelAnimationFrame(frame); };
+  }, [ref]);
+}
+
+// Sizes a canvas for its box and the screen's pixel density, and returns its context.
+export function fit(canvas) {
+  const density = Math.min(window.devicePixelRatio || 1, 2);
+  const { clientWidth: w, clientHeight: h } = canvas;
+  if (canvas.width !== Math.round(w * density) || canvas.height !== Math.round(h * density)) {
+    canvas.width = Math.round(w * density);
+    canvas.height = Math.round(h * density);
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(density, 0, 0, density, 0, 0);
+  return { ctx, w, h };
+}

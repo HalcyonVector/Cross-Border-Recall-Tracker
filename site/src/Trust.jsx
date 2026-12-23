@@ -28,9 +28,8 @@ export function Trust() {
   const h = model.horizons[90];
   const share = (u) => Math.round((u.agree / u.n) * 100);
   return (
-    <section className="trust" id="checks">
-      <div className="inner">
-        <h2>How far to trust this</h2>
+    <section className="trust inner" id="checks">
+        <h2>How far to trust the scanner</h2>
         <div className="check">
           <h3>The matches</h3>
           <p>A model links notices by barcode, model number, name, brand and hazard. It never sees dates or units sold. It learned from {num(matching.declared)} pairs that US and Canadian notices link themselves, and finds {Math.round(matching.recall * 100)}% of those when they are hidden from it.</p>
@@ -57,7 +56,6 @@ export function Trust() {
           <Calibration />
           <p>Knowing only which regulator went first ranks cases almost as well (AUC {h.auc_baseline.toFixed(3)}, against {h.auc.toFixed(3)} for the model). Brand, hazard and origin add little.</p>
         </div>
-      </div>
     </section>
   );
 }

@@ -1,6 +1,7 @@
 import summary from './data/summary.json';
 import products from './data/products.json';
 import open from './data/open.json';
+import { kindOf } from './drawings';
 
 export { summary, open };
 
@@ -12,11 +13,14 @@ export const THE = { US: 'the US', CA: 'Canada', EU: 'the EU', UK: 'the UK' };
 const toDay = (iso) => Date.parse(iso) / 864e5;
 
 // Every product with notices in two or more markets: when each first acted, and how many days after the first.
-export const linked = products.map((p) => {
+export const linked = products.map((p, id) => {
   const days = Object.values(p.seen).map(([date]) => toDay(date));
   const first = Math.min(...days);
   const lag = Object.fromEntries(Object.entries(p.seen).map(([r, [date]]) => [r, toDay(date) - first]));
-  return { ...p, first, lag, last: Math.max(...days) - first, count: days.length, start: new Date(first * 864e5).toISOString().slice(0, 10) };
+  return {
+    ...p, id, lag, kind: kindOf(p.name, p.group), last: Math.max(...days) - first, count: days.length,
+    start: new Date(first * 864e5).toISOString().slice(0, 10),
+  };
 });
 export const recent = linked.filter((p) => p.start >= summary.all_four);
 
