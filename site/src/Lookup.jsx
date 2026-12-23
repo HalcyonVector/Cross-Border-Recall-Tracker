@@ -16,7 +16,7 @@ function Route({ p }) {
   return (
     <div className="route">
       <div className="line" ref={ref} aria-hidden="true">
-        {order(p).map((r) => <i key={r} style={{ left: x(p.lag[r]) }} />)}
+        {order(p).map((r) => <i key={r} style={{ left: x(p.lag[r]), animationDelay: `${0.25 + 0.7 * (p.last ? p.lag[r] / p.last : 0)}s` }} />)}
       </div>
       <ol>
         {order(p).map((r) => <li key={r}><b>{after(p.lag[r])}</b> <Out href={p.seen[r][1]}>{PLACE[r]}, {date(p.seen[r][0])}</Out></li>)}
@@ -49,11 +49,12 @@ export function Lookup() {
       <div className="desk">
         <div className="plate">
           <ViewTransition key={picked.id} name={`scan-${picked.id}`} share="lift" default="none"><div><Scan kind={picked.kind} /></div></ViewTransition>
+          <span key={`beam-${picked.id}`} className="beam" aria-hidden="true" />
           <p className="tag">{picked.hazards.join(', ') || 'Hazard not stated'}</p>
         </div>
         <div aria-live="polite">
           <h3>{picked.name}</h3>
-          <Route p={picked} />
+          <Route key={picked.id} p={picked} />
         </div>
       </div>
       <div className="trays">

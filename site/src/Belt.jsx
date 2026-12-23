@@ -14,9 +14,10 @@ const cargo = (() => {
   }).slice(0, 24);
 })();
 
-const MOVE = 1.5; // seconds for the belt to bring the next box
-const WAIT = 3.2; // seconds in which the days until the last notice pass
-const HOLD = 3.4; // seconds to read before the belt moves on
+const MOVE = 1.9; // seconds for the belt to bring the next box
+const SCAN = 1.4; // seconds for the beam to pass over it
+const WAIT = SCAN + 2.8; // the days until the last notice pass between the scan and this moment
+const HOLD = 2.6; // seconds to read before the belt moves on
 const ease = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 const wrap = (i) => ((i % cargo.length) + cargo.length) % cargo.length;
 const CARD = '#cda87b';
@@ -42,6 +43,7 @@ function drawBox(ctx, p, x, y, s) {
 export function Belt() {
   const canvas = useRef(null);
   const days = useRef({});
+  const strips = useRef(Array.from({ length: 12 }, () => ({ x: 0, v: 0 })));
   const still = useReducedMotion();
   const [at, setAt] = useState(0);
   const [playing, setPlaying] = useState(true);
@@ -68,12 +70,12 @@ export function Belt() {
     if (playing && !still && r.clock > WAIT + HOLD) go(1);
 
     // Every country's counter runs until its own notice comes out. The ones that never act keep counting to the end.
-    const day = Math.round(Math.min(r.clock / WAIT, 1) * p.last);
+    const day = Math.round(Math.min(Math.max(r.clock - SCAN, 0) / (WAIT - SCAN), 1) * p.last);
     for (const c of REGULATORS) {
       const cell = days.current[c];
       if (!cell) continue;
       const lag = p.lag[c];
-      const done = r.move === 1 && lag !== undefined && day >= lag;
+      const done = r.move === 1 && r.clock >= SCAN && lag !== undefined && day >= lag;
       cell.dataset.state = done ? 'in' : r.clock >= WAIT && lag === undefined ? 'none' : 'waiting';
       cell.firstChild.textContent = `Day ${done ? lag : day}`;
     }
@@ -82,8 +84,8 @@ export function Belt() {
     const { ctx, w, h } = fit(canvas.current);
     const position = r.from + (r.to - r.from) * ease(Math.min(r.move, 1));
     const floor = h - 34;
-    const box = Math.min(floor * 0.98, w * 0.56);
-    const half = Math.min(w * 0.4, box * 1.08);
+    const box = Math.min(floor * 0.98, w * 0.6);
+    const half = Math.min(w * 0.42, box * 1.02);
     // Far enough apart that the neighbours wait outside, clear of the curtains.
     const gap = half + box * 0.62 + 24;
     const [left, right] = [w / 2 - half, w / 2 + half];
@@ -101,22 +103,38 @@ export function Belt() {
     for (const [i, x] of visible) drawBox(ctx, cargo[wrap(i)], x - box / 2, floor - box * 0.86, box);
     ctx.restore();
 
-    // Inside it the box is a faint outline and the product shows through.
+    // Inside it the beam passes over the box, and the product shows through wherever it has been.
     ctx.save();
     ctx.beginPath();
     ctx.rect(left, 0, right - left, floor);
     ctx.clip();
     ctx.fillStyle = '#fdfffc';
     ctx.fillRect(left, 0, right - left, floor);
+    const swept = still ? 1 : ease(Math.min(r.clock / SCAN, 1));
     for (const [i, x] of visible) {
-      ctx.strokeStyle = '#ef7d0e55';
-      ctx.fillStyle = '#ef7d0e0d';
-      ctx.lineWidth = 2;
+      const seen = i === r.to ? swept : 1;
+      const beam = x - box / 2 + box * seen;
+      if (seen < 1) drawBox(ctx, cargo[wrap(i)], x - box / 2, floor - box * 0.86, box);
+      ctx.save();
       ctx.beginPath();
-      ctx.rect(x - box / 2, floor - box * 0.86, box, box * 0.86);
-      ctx.fill();
-      ctx.stroke();
+      ctx.rect(x - box / 2 - 2, 0, beam - x + box / 2 + 4, floor);
+      ctx.clip();
+      ctx.fillStyle = '#fef8f1';
+      ctx.fillRect(x - box / 2, floor - box * 0.86, box, box * 0.86);
+      ctx.strokeStyle = '#ef7d0e66';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x - box / 2, floor - box * 0.86, box, box * 0.86);
       ctx.drawImage(sprite(cargo[wrap(i)].kind, 720), x - box * 0.41, floor - box * 0.84, box * 0.82, box * 0.82);
+      ctx.restore();
+      if (seen > 0 && seen < 1) {
+        const glow = ctx.createLinearGradient(beam - box * 0.22, 0, beam, 0);
+        glow.addColorStop(0, '#1d63b500');
+        glow.addColorStop(1, '#1d63b555');
+        ctx.fillStyle = glow;
+        ctx.fillRect(beam - box * 0.22, 12, box * 0.22, floor - 12);
+        ctx.fillStyle = '#1d63b5';
+        ctx.fillRect(beam - 2, 12, 4, floor - 12);
+      }
     }
     ctx.restore();
 
@@ -134,34 +152,32 @@ export function Belt() {
       ctx.stroke();
     }
 
-    // The housing, with lead curtains that the boxes push aside.
+    // The housing, with lead curtains. A passing box pushes them along, and they swing back behind it.
     ctx.fillStyle = STEEL;
-    ctx.fillRect(left - 16, 0, right - left + 32, 12);
-    for (const [edge, side] of [[left, -1], [right, 1]]) {
-      ctx.fillRect(edge + (side < 0 ? -16 : 0), 0, 16, floor);
-      const lid = floor - box * 0.86;
-      ctx.save();
-      ctx.globalAlpha = 0.8;
-      ctx.lineWidth = 9;
-      ctx.lineCap = 'butt';
-      for (let k = 0; k < 4; k += 1) {
-        const x = edge - side * (7 + k * 11);
-        // A strip hangs straight, is lifted by the front of a box, lies on its lid, and falls back behind it.
-        const lift = visible.reduce((most, [, c]) => {
-          const inside = (c + box / 2 - x) / box;
-          return inside > 0 && inside < 1.12 ? Math.max(most, Math.min(1, inside * 5, (1.12 - inside) * 8)) : most;
-        }, 0);
-        const hang = floor - 6;
+    ctx.fillRect(left - 46, 0, right - left + 92, 14);
+    const way = r.move < 1 ? Math.sign(r.to - r.from) : 0;
+    [left, right].forEach((edge, e) => {
+      for (let k = 0; k < 6; k += 1) {
+        const strip = strips.current[e * 6 + k];
+        const x = edge + (k - 2.5) * 13;
+        const pushed = visible.some(([, c]) => Math.abs(c - x) < box / 2 + 6) ? way * box * 0.13 : 0;
+        for (let rest = still ? 0 : dt; rest > 0; rest -= 1 / 120) {
+          strip.v += ((pushed - strip.x) * (70 + k * 6) - strip.v * 5) / 120;
+          strip.x += strip.v / 120;
+        }
+        ctx.globalAlpha = 0.9;
+        ctx.strokeStyle = k % 2 ? '#465660' : STEEL;
+        ctx.lineWidth = 12;
         ctx.beginPath();
         ctx.moveTo(x, 10);
-        ctx.quadraticCurveTo(x, 10 + (lid - 10) * (1 - lift * 0.25) + (hang - lid) * (1 - lift) * 0.6, x + lift * box * 0.34, hang + (lid - 5 - hang) * lift);
+        ctx.quadraticCurveTo(x, floor * 0.5, x + strip.x, floor - 5 - Math.abs(strip.x) * 0.16);
         ctx.stroke();
       }
-      ctx.restore();
-    }
+      ctx.globalAlpha = 1;
+    });
 
     // Once the belt stops, the scanner marks what it found.
-    const mark = Math.min(1, r.clock / 0.5);
+    const mark = Math.min(1, (r.clock - SCAN) / 0.4);
     if (r.move === 1 && mark > 0) {
       const m = box * (1.12 - 0.09 * mark);
       ctx.strokeStyle = '#d3152b';

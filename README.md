@@ -38,13 +38,13 @@ Figures are for products first recalled since 2021, when all four sources overla
 
 ### The scanner
 
-- Real products recalled in more than one market pass through a baggage scanner one at a time. The box opens as an X-ray drawing, the scanner marks the hazard, and four counters run until each country's own notice came out.
+- Real products recalled in more than one market pass through a baggage scanner one at a time. A beam passes over the box and turns it into an X-ray drawing, the scanner marks the hazard, and four counters run until each country's own notice came out.
 - The drawings show the kind of product, not the actual item. Colours follow baggage scanners: orange for cloth, wood and food-like matter, green for plastics, blue for metal.
 
 ### Crossings
 
 - Every product recalled since 2021 on one screen, most of them in a single market.
-- A year in ten seconds: choose where a product was recalled first and watch the drawings leave on the day another market acted, with the share followed after 30 days, 90 days and a year.
+- A year in about 15 seconds: choose where a product was recalled first and watch the drawings leave on the day another market acted, with the share followed after 30 days, 90 days and a year.
 - The same drawings stacked by the days between two notices, for all six pairs of regulators. Point at one to read it.
 
 ### Product look-up

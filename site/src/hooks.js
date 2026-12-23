@@ -46,7 +46,7 @@ export function useFrames(ref, draw) {
     let frame = 0;
     let before = 0;
     const tick = (now) => {
-      latest.current(Math.min((now - before) / 1000, 0.05));
+      latest.current(Math.min((now - before) / 1000, 0.25));
       before = now;
       frame = requestAnimationFrame(tick);
     };

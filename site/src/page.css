@@ -7,6 +7,7 @@
   --steel: #34424b;
   --line: #34424b40;
   --card: #cda87b;
+  --beam: #1d63b5;
   --alarm: #d3152b;
   --on-alarm: #fdfffc;
   --face: 'B612', 'Segoe UI', sans-serif;
@@ -86,7 +87,8 @@ h1 { font-size: clamp(1.8rem, 3.5vw, 3rem); }
 .plate { position: relative; background: var(--screen); border: 3px solid var(--alarm); padding: 1.4rem; display: grid; justify-items: center; }
 .plate > div { width: min(100%, 46vh, 26rem); }
 .tag { position: absolute; left: -3px; top: -.9rem; background: var(--alarm); color: var(--on-alarm); padding: .15rem .6rem; font-size: .92rem; font-weight: 700; }
-.route .line { position: relative; height: 14px; margin: 1rem 0 .8rem; background: linear-gradient(var(--steel), var(--steel)) 0 50% / 100% 3px no-repeat; }
+.route .line { position: relative; height: 14px; margin: 1rem 0 .8rem; }
+.route .line::before { content: ''; position: absolute; inset: 5.5px 0; background: var(--steel); transform-origin: 0 50%; }
 .route .line i { position: absolute; top: 0; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--ink); border: 3px solid var(--bed); box-sizing: border-box; outline: 2px solid var(--ink); }
 .route ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem 1.5rem; }
 .route li b { display: block; font-size: 1.15rem; font-weight: 400; }
@@ -144,6 +146,23 @@ footer p + p, footer ul + p { margin-top: .8rem; }
 footer li + li { margin-top: .55rem; }
 .bar { max-width: none; display: flex; flex-wrap: wrap; gap: .5rem 2rem; border-top: 1px solid var(--line); margin-top: 2.6rem; padding-top: 1.2rem; }
 .bar span:first-child { margin-right: auto; }
+
+/* Small movements that say what just happened */
+@keyframes stamp { from { transform: scale(1.35); } }
+@keyframes grow { from { transform: scaleX(0); } }
+@keyframes pop { from { transform: scale(0); } }
+@keyframes sweep { from { transform: translateX(0); opacity: 1; } 90% { opacity: 1; } to { transform: translateX(100%); opacity: 0; } }
+@keyframes split { from { transform: translateX(calc(-100% - 1.2rem)); } }
+.docket li b { transform-origin: 0 80%; }
+.docket li[data-state='in'] b { animation: stamp .3s cubic-bezier(.2, .8, .3, 1); }
+.route .line::before { animation: grow .8s .2s cubic-bezier(.3, .8, .3, 1) backwards; }
+.route .line i { animation: pop .25s cubic-bezier(.2, .8, .3, 1) backwards; }
+.beam { position: absolute; inset: 0; width: 100%; border-left: 4px solid var(--beam); background: none; opacity: 0; animation: sweep .9s .35s cubic-bezier(.5, 0, .4, 1); pointer-events: none; }
+.plate { overflow: clip; overflow-clip-margin: 1.2rem; }
+@supports (animation-timeline: view()) {
+  /* The empty outline leaves the product and crosses over as the row scrolls in. */
+  .twins .empty { animation: split linear both; animation-timeline: view(); animation-range: entry 60% cover 38%; }
+}
 
 /* A product lifted out of its tray keeps its shape on the way to the desk. */
 ::view-transition-group(.lift) { animation-duration: .5s; animation-timing-function: cubic-bezier(.3, .8, .3, 1); }
