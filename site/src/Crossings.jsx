@@ -161,18 +161,7 @@ export function Crossings() {
     // Each market is an inspection tray. What stays home lies loose in it, and what arrives is stacked from the bottom.
     const tray = { w: area.w * 0.37, h: area.h * 0.3 };
     const loose = (r, i, k, pad) => { const [x, y] = port(r); return [x + (noise(i, k) - 0.5) * (tray.w - pad), y + (noise(i, k + 1) - 0.5) * (tray.h - pad)]; };
-    let day = YEAR;
-
-    if (scene === 1) {
-      clock.current += dt;
-      const t = still ? 99 : clock.current;
-      day = dayAt(t);
-      const arrived = { US: 0, CA: 0, EU: 0, UK: 0 };
-      const landing = (trip) => part((t - timeOf(trip.day) - noise(trip.i, 12) * (trip.day < 1 ? 1.2 : 0.2)) / FLIGHT);
-      for (const trip of trips) if (landing(trip) === 1) arrived[trip.b] += 1;
-      const over = t > PAUSE + LAP + FLIGHT + 0.3;
-      // The trays fade in as the loose boxes clear.
-      ctx.globalAlpha = still ? 1 : part((t - 0.3) / 0.5);
+    const drawTrays = () => {
       for (const r of REGULATORS) {
         const [x, y] = port(r);
         ctx.fillStyle = '#fdfffc';
@@ -187,9 +176,32 @@ export function Crossings() {
         ctx.roundRect(x - tray.w / 2 - 6, y + tray.h / 2, tray.w + 12, 7, [0, 0, 12, 12]);
         ctx.fill();
       }
+    };
+    let day = YEAR;
+    // Leaving the year, the trays fade instead of vanishing.
+    if (scene !== 1 && shown.current.trays > 0) {
+      shown.current.trays = still ? 0 : Math.max(0, shown.current.trays - dt / 0.3);
+      ctx.globalAlpha = shown.current.trays;
+      drawTrays();
+      if (left.current) ctx.drawImage(left.current.sheet, 0, 0, w, h);
+      ctx.globalAlpha = 1;
+    }
+
+    if (scene === 1) {
+      clock.current += dt;
+      const t = still ? 99 : clock.current;
+      day = dayAt(t);
+      const arrived = { US: 0, CA: 0, EU: 0, UK: 0 };
+      const landing = (trip) => part((t - timeOf(trip.day) - noise(trip.i, 12) * (trip.day < 1 ? 1.2 : 0.2)) / FLIGHT);
+      for (const trip of trips) if (landing(trip) === 1) arrived[trip.b] += 1;
+      const over = t > PAUSE + LAP + FLIGHT + 0.3;
+      // The trays fade in as the loose boxes clear.
+      shown.current.trays = still ? 1 : part((t - 0.2) / 0.4);
+      ctx.globalAlpha = shown.current.trays;
+      drawTrays();
       // The words come once the drawings have settled, so none of them is flown over.
       const words = () => {
-        ctx.globalAlpha = still ? 1 : part((t - 1.3) / 0.4);
+        ctx.globalAlpha = still ? 1 : part((t - 0.9) / 0.3);
         const tight = area.h < 250;
         for (const r of REGULATORS) {
           const [x, y] = port(r);
@@ -247,14 +259,14 @@ export function Crossings() {
       const jump = still || (first ? scene !== 0 : now.layout === layout);
       for (const dot of dots.current) {
         let to = [area.x + noise(dot.i, 7) * area.w, area.y + noise(dot.i, 8) * area.h, small ? 13 : 19, 1];
-        let wait = noise(dot.i, 9) * 0.7;
+        let wait = noise(dot.i, 9) * (first ? 0.7 : 0.35);
         if (scene === 1) to = [...loose(home, dot.i, 3, 20), to[2], trips.some((t) => t.i === dot.i) ? 1 : 0];
         else if (scene === 2) {
           const spot = piles.spots.get(dot.i);
           to = spot ? [spot[0], spot[1], piles.size, 1] : [dot.x, dot.y, dot.s, 0];
           // Each pile is built from the ground up.
-          wait *= 0.2;
-          if (spot) wait = spot[2] * 1.1 + noise(dot.i, 9) * 0.15;
+          wait *= 0.3;
+          if (spot) wait = spot[2] * 0.6 + noise(dot.i, 9) * 0.1;
         }
         if (first) Object.assign(dot, { x: to[0], y: (stacked.matches ? area.y : 0) - 30 - noise(dot.i, 10) * 60, s: to[2], a: 1 });
         if (now.scene === 1 && scene !== 1) {
@@ -270,7 +282,7 @@ export function Crossings() {
     now.age += dt;
     const taken = scene === 1 && (still || clock.current > PAUSE);
     for (const dot of dots.current) {
-      const f = part((now.age - dot.wait) / 0.9);
+      const f = part((now.age - dot.wait) / 0.75);
       const q = ease(f);
       const [x0, y0, s0, a0] = dot.from;
       const [x1, y1, s1, a1] = dot.to;
@@ -291,9 +303,9 @@ export function Crossings() {
       ctx.fillRect(area.x + (area.w - wide) / 2, piles.floor + 2, wide, 5);
       piles.labels.forEach((l, i) => {
         // Each count appears on its finished pile, the biggest last.
-        ctx.globalAlpha = shownAt(1.5 + (l.n / lag.n) * 0.6);
+        ctx.globalAlpha = shownAt(1 + (l.n / lag.n) * 0.5);
         text(num(l.n), l.x, l.top, small ? 14 : 19, '#18242c', 700);
-        ctx.globalAlpha = shownAt(1.2);
+        ctx.globalAlpha = shownAt(0.8);
         const words = small ? ['1y+', '1y', '3m', '4w', 'same week', '4w', '3m', '1y', '1y+'][i] : l.name;
         const two = !small && l.wide < 104 ? words.split(/ (?=year|months|weeks)/) : [words];
         two.forEach((line, k) => text(line, l.x, piles.floor + 26 + k * 17, small ? 12 : 13));
@@ -327,8 +339,8 @@ export function Crossings() {
   // Tabbing into a text that is not showing yet scrolls to it.
   const section = (i) => ({
     ref: (n) => { steps.current[i] = n; },
-    'data-on': scene === i || undefined,
-    onFocus: () => { if (stacked.matches && scene !== i) steps.current[i].scrollIntoView(); },
+    'data-at': scene === i ? 'on' : scene > i ? 'past' : 'next',
+    onFocus: () => { if (scene !== i) steps.current[i].scrollIntoView(); },
   });
 
   return (
