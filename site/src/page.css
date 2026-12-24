@@ -72,6 +72,7 @@ h1 { font-size: clamp(1.8rem, 3.5vw, 3rem); }
 .crossings > section { min-height: 175vh; pointer-events: none; position: relative; }
 .step { position: sticky; top: 0; min-height: 100vh; min-height: 100svh; width: min(33vw, 29rem); margin-left: max(var(--gutter), calc((100vw - 84rem) / 2 + var(--gutter))); display: grid; align-content: center; gap: 1.15rem; justify-items: start; }
 .step > * { pointer-events: auto; max-width: 100%; }
+.rail { display: contents; }
 .step table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
 .step th, .step td { text-align: right; padding: .4rem 0; border-top: 1px solid var(--line); font-weight: 400; }
 .step th:first-child { text-align: left; }
@@ -178,12 +179,27 @@ footer li + li { margin-top: .55rem; }
 }
 @media (max-width: 799px) {
   .opening { grid-template-columns: minmax(0, 1fr); }
-  .step { width: auto; margin-inline: var(--gutter); min-height: 47svh; align-content: start; padding-top: 1.2rem; gap: .7rem; font-size: .92rem; line-height: 1.45; }
+  .step { width: 44vw; margin-inline: var(--gutter) 0; gap: .7rem; font-size: .92rem; line-height: 1.45; }
   .step h2 { font-size: 1.45rem; }
   .step [role='radio'] { padding-inline: .42rem; font-size: .85rem; }
-  .step .small { display: none; }
+  #follow .small { display: none; }
   .step th, .step td { padding-block: .15rem; }
   .found { left: var(--gutter); }
+}
+/* Text above, drawing below: the texts share one place and swap there, so none scrolls through the drawing. */
+@media (max-width: 799px) and (max-aspect-ratio: 1/1), (max-width: 559px) {
+  .crossings > section { position: static; }
+  .rail { display: block; position: absolute; inset: 0; }
+  .step { width: auto; margin-inline: var(--gutter); align-content: start; padding-top: 1rem; opacity: 0; transform: translateY(5px); transition: opacity .15s, transform 0s .15s; }
+  [data-on] .step { opacity: 1; transform: none; transition: opacity .35s .15s, transform .35s .15s; }
+  .crossings > section:not([data-on]) .step > * { pointer-events: none; }
+}
+@media (max-width: 559px) and (max-height: 720px) {
+  .step { font-size: .86rem; line-height: 1.38; gap: .5rem; padding-top: .7rem; }
+  .step h2 { font-size: 1.25rem; }
+}
+@media (max-width: 385px), (max-width: 799px) and (min-aspect-ratio: 1/1) {
+  .step [role='radio'] { padding-inline: .3rem; font-size: .74rem; }
 }
 @media (max-width: 720px) {
   .cols { grid-template-columns: minmax(0, 1fr); }
