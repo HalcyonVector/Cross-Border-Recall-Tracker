@@ -28,7 +28,7 @@ FILES = {
         "category": "One of 11 product groups shared by all four regulators",
         "category_predicted": "True when the group was predicted by a classifier, because the US publishes no category",
         "category_published": "The regulator's own category. Empty for the US",
-        "hazards": "Hazard types found in the notice by keyword, separated by ' | '. For the US and Canada, 'Falls and injuries' is given only when the title names such a hazard. Empty when none was recognised",
+        "hazards": "Hazard types found in the notice by keyword, separated by ' | '. For the US and Canada, sentences that only count incidents are ignored for 'Falls and injuries'. Empty when none was recognised",
         "risk_level": "Risk level as published. EU and UK only",
         "origin": "Country of origin as published",
         "origin_country": "Country of origin with spellings of China, Hong Kong, Taiwan and Turkey made the same. Empty when unknown",

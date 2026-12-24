@@ -1,6 +1,4 @@
-from types import SimpleNamespace
-
-from dataset.build import clean, country, hazards
+from dataset.build import clean, country
 from dataset.docs import SUBTITLE, TITLE
 
 
@@ -20,14 +18,6 @@ def test_country_spellings():
     assert country("Türkiye") == "Turkey"
     assert country("Unknown") is None
     assert country("China and Italy") == "China and Italy"
-
-
-def test_injury_boilerplate_is_not_a_hazard():
-    found = ["Fire and burns", "Falls and injuries"]
-    heater = SimpleNamespace(regulator="CA", title="Heater recalled due to fire hazard", hazards=found)
-    ladder = SimpleNamespace(regulator="US", title="Ladders Recalled Due to Fall Hazard", hazards=found[1:])
-    assert hazards(heater) == "Fire and burns"
-    assert hazards(ladder) == "Falls and injuries"
 
 
 def test_kaggle_length_limits():

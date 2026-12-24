@@ -1,4 +1,4 @@
-from recalls.text import asins, gtins, hazards, models, units
+from recalls.text import asins, gtins, hazards, models, stated_hazards, units
 
 
 def test_upc_and_ean_of_one_product_compare_equal():
@@ -40,3 +40,26 @@ def test_a_year_or_a_missing_count_is_not_a_unit_count():
 def test_hazards():
     assert hazards("The magnet can be swallowed") == ["Choking and swallowing"]
     assert "Electric shock" in hazards("the user could touch live parts")
+
+
+def test_reports_of_injuries_are_not_a_hazard():
+    none = "The heater can overheat, posing a fire hazard. As of May 8, 2017, the company has received no reports of injuries in Canada."
+    assert stated_hazards(none) == ["Fire and burns"]
+    assert (
+        stated_hazards("The product is mislabelled. Health Canada has not received any reports of incidents or injuries.") == []
+    )
+    assert stated_hazards("The lights can catch fire, posing a risk of serious injury or death.") == ["Fire and burns"]
+
+
+def test_stated_falls_and_crashes_are_kept():
+    fall = "The weld can fail, posing a fall hazard. The company has received no reports of injuries."
+    assert stated_hazards(fall) == ["Falls and injuries"]
+    assert stated_hazards("The brakes can fail, posing a crash hazard.") == ["Falls and injuries"]
+    assert stated_hazards("The blade guard can break, posing an injury hazard to the user.") == ["Falls and injuries"]
+
+
+def test_incident_sentences_do_not_hide_other_hazards():
+    wires = (
+        "The design allows access to wires, potential for electric shock Neither company has received any reports of injuries."
+    )
+    assert stated_hazards(wires) == ["Electric shock"]

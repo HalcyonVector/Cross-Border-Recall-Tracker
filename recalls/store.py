@@ -18,6 +18,12 @@ def read() -> pd.DataFrame:
     return pd.DataFrame(rows, columns=COLUMNS)
 
 
+def shown_hazards(notices: pd.DataFrame) -> pd.Series:
+    """Hazards to show. The matcher keeps using the plain `hazards`, which its accuracy was checked with."""
+    pairs = zip(notices.stated, notices.hazards, strict=True)
+    return pd.Series([s if isinstance(s, list) else h for s, h in pairs], index=notices.index)
+
+
 def merge(old: pd.DataFrame, new: pd.DataFrame) -> pd.DataFrame:
     """New rows replace old ones, but a notice keeps the earliest date it was seen with."""
     if old.empty:
@@ -35,8 +41,13 @@ def write(notices: pd.DataFrame) -> int:
     for (regulator, month), rows in months.groupby(["regulator", "month"]):
         path = FOLDER / regulator / f"{month}.jsonl"
         wanted.add(path)
+        # Only US and Canadian notices have a "stated" list, so the others are written without it.
         records = rows[COLUMNS].astype(object).where(rows[COLUMNS].notna(), None).to_dict("records")
-        text = "".join(json.dumps(r, ensure_ascii=False, separators=(",", ":")) + "\n" for r in records)
+        text = "".join(
+            json.dumps({k: v for k, v in r.items() if k != "stated" or v is not None}, ensure_ascii=False, separators=(",", ":"))
+            + "\n"
+            for r in records
+        )
         if not path.exists() or path.read_text(encoding="utf8") != text:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text, encoding="utf8", newline="\n")

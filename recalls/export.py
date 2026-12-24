@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from recalls import lags, log, predict
+from recalls import lags, log, predict, store
 from recalls.lags import REGULATORS, day, wilson
 from recalls.text import plain, tidy
 
@@ -53,11 +53,12 @@ def names(p: pd.Series, n: pd.DataFrame) -> str:
 
 def linked_products(run: dict) -> list[dict]:
     n, p = run["notices"], run["products"]
+    shown = store.shown_hazards(n)
     out = []
     for _, q in p[p.regulators > 1].sort_values(["day", "product_id"]).iterrows():
         rows = {r: n.loc[int(q[f"row_{r}"])] for r in REGULATORS if not np.isnan(q[f"row_{r}"])}
         out.append({
-            "name": names(q, n), "group": q.group, "hazards": n.loc[int(q.row)].hazards[:2],
+            "name": names(q, n), "group": q.group, "hazards": shown[int(q.row)][:2],
             "seen": {r: [x.date, x.url] for r, x in rows.items()},
         })  # fmt: skip
     return out

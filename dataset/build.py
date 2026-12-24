@@ -27,10 +27,6 @@ PHONE = re.compile(
     r"(?i)(?<![\d-])1[-. ]8\d\d[-. ]\d{3}[-. ]\d{4}\b|\([2-9]\d{2}\) ?\d{3}[-. ]\d{4}\b"
     r"|(?<=toll-free at )\d{3}[-. ]\d{3}[-. ]\d{4}\b|(?<=call )\d{3}[-. ]\d{3}[-. ]\d{4}\b"
 )
-#: US and Canadian notices nearly always mention injuries, often to say that none were reported. For them this
-#: hazard is kept only when the title names it.
-FALLS = "Falls and injuries"
-FALL_WORDS = re.compile(r"(?i)\bfall|lacerat|\bimpact|crush|amputat|\bcuts?\b|tip[- ]?over|collapse|trip hazard|entrap")
 
 SPELLINGS = {
     "Hong Kong": r"hong kong.*",
@@ -44,11 +40,6 @@ def clean(text: str | None) -> str | None:
     text = re.sub(r"</?(?:a|font|b|i|u|p|br|strong|em|span)\b[^>]*(?:>|$)", " ", html.unescape(text or ""))
     text = PHONE.sub("[phone removed]", EMAIL.sub("[email removed]", text))
     return " ".join(text.split()) or None
-
-
-def hazards(notice) -> str | None:
-    generic = notice.regulator in ("US", "CA") and not FALL_WORDS.search(notice.title or "")
-    return joined(h for h in notice.hazards or [] if not (generic and h == FALLS))
 
 
 def country(text: str | None) -> str | None:
@@ -81,7 +72,7 @@ def notices_table(notices: pd.DataFrame, run: dict) -> pd.DataFrame:
         "notice_id": t.id, "product_id": t.product_id, "regulator": t.regulator, "date": t.date,
         "title": t.title.map(clean), "product": t["product"].map(clean), "brand": t.brand.map(clean),
         "category": t.category, "category_predicted": us, "category_published": t.category_raw.map(clean),
-        "hazards": [hazards(x) for x in t.itertuples()], "risk_level": t.risk.map(clean), "origin": t.origin.map(clean),
+        "hazards": store.shown_hazards(t).map(joined), "risk_level": t.risk.map(clean), "origin": t.origin.map(clean),
         "origin_country": t.origin.map(country),
         "notifying_country": t.notifier, "units_us": t.units.map(lambda u: (u or {}).get("US")).astype("Int64"),
         "units_canada": t.units.map(lambda u: (u or {}).get("CA")).astype("Int64"),
@@ -93,10 +84,11 @@ def notices_table(notices: pd.DataFrame, run: dict) -> pd.DataFrame:
 
 def products_table(run: dict) -> pd.DataFrame:
     n, p = run["notices"], run["products"]
+    shown = store.shown_hazards(n)
     names = dict(zip(n.product_id, product_ids(n), strict=True))
     out = pd.DataFrame({
         "product_id": p.product_id.map(names), "name": [clean(export.names(q, n)) for _, q in p.iterrows()],
-        "category": p.group, "hazards": [hazards(n.loc[int(r)]) for r in p.row],
+        "category": p.group, "hazards": [joined(shown[int(r)]) for r in p.row],
         "first_date": p.date, "first_regulator": p.leaders, "regulator_count": p.regulators,
     })  # fmt: skip
     for r in REGULATORS:

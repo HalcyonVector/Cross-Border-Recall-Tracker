@@ -10,11 +10,12 @@ import pandas as pd
 from selectolax.lexbor import LexborHTMLParser as HTMLParser
 
 from recalls import fetch
-from recalls.text import asins, gtins, hazards, models, tidy, units
+from recalls.text import asins, gtins, hazards, models, stated_hazards, tidy, units
 
 COLUMNS = [
     "id", "regulator", "date", "url", "title", "product", "brand", "firms", "category_raw", "hazards", "models",
     "gtins", "asins", "origin", "notifier", "units", "links", "ref", "risk", "description", "version",
+    "stated",
 ]  # fmt: skip
 
 
@@ -65,7 +66,7 @@ def parse_cpsc(paths: list[Path]) -> list[dict]:
             id=f"US-{r['RecallID']}", regulator="US", date=r["RecallDate"][:10], url=r["URL"], title=tidy(r["Title"]),
             product="; ".join(names("Products")), brand=cpsc_brand(tidy(r["Title"])),
             firms=[company(n) for key in ("Manufacturers", "Importers", "Distributors") for n in names(key)],
-            hazards=hazards(hazard), models=models(" ".join(names("Products", "Model")) + " " + text),
+            hazards=hazards(hazard), stated=stated_hazards(hazard), models=models(" ".join(names("Products", "Model")) + " " + text),
             gtins=gtins(" ; ".join(names("ProductUPCs", "UPC")) + " ; " + text), asins=asins(text + r["Title"]),
             origin=", ".join(names("ManufacturerCountries", "Country")), units=sold,
             links=names("Inconjunctions", "URL"), ref=r["RecallNumber"], description=text,
@@ -105,9 +106,10 @@ def parse_canada_page(record: dict, body: bytes) -> dict | None:
         r"(?:Product description|Affected products)(?! What you should do)",
         "Hazard identified|What you should do|Number [Ss]old",
     )
-    hazard = _after(text, "Hazard identified", "Number sold|What you should do") or _after(
+    danger = _after(text, "Hazard identified", "Number sold|What you should do") or _after(
         text, r"Issue (?=The|There|A |An |Health|These|This|When|If)", "What you should do|Additional information"
     )
+    danger = " ".join([danger, tidy(record.get("Issue")), tidy(record["Title"])])
     sold = _after(text, "Number [Ss]old", "Time [Pp]eriod|Place of|Details|Companies")
     firms = _after(text, r"(?:Origin|origin|Details|Images)? ?Companies", "Images|Published by|What you should do|Date modified")
     title = tidy(record["Title"])
@@ -117,7 +119,7 @@ def parse_canada_page(record: dict, body: bytes) -> dict | None:
         product=tidy(record.get("Product")) if tidy(record.get("Product")) not in ("", "--") else title,
         brand=_after(text, r"Brand\(s\)", "Last updated") or canada_brand(title),
         firms=canada_firms(firms), category_raw=category,
-        hazards=hazards(" ".join([hazard, tidy(record.get("Issue")), title])),
+        hazards=hazards(danger), stated=stated_hazards(danger),
         models=models(about + " " + title), gtins=gtins(about), asins=asins(about),
         origin=canada_origin(_after(text, "Place of [Oo]rigin", "Details|Companies|Images")),
         units=canada_units(sold),

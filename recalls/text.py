@@ -15,6 +15,17 @@ HAZARDS = {
     "Hearing and sight": r"hearing|damage to (sight|eyes?)|eye injur|vision|blind",
 }
 _HAZARDS = {name: re.compile(pattern, re.I) for name, pattern in HAZARDS.items()}
+FALLS = "Falls and injuries"
+_FALLS = re.compile(
+    r"\bfall|lacerat|impact|crush|amputat|\bcuts?\b|tip[- ]?over|collapse|trip hazard|\bcrash|los\w+ (?:of )?control|punctur|sharp",
+    re.I,
+)
+#: Sentences that count incidents, such as "the company has received no reports of injuries in Canada".
+_INCIDENTS = re.compile(
+    r"\breports?\b[^.]*\b(?:incident|injur|accident|complaint|adverse|death|illness)|\b(?:incident|injur|complaint|accident)[^.]*\breport"
+    r"|\b(?:received|aware of)\b[^.]*\b(?:reports?|incidents?|injur|complaints?)|\bno (?:known )?(?:incidents?|injur)",
+    re.I,
+)
 
 
 def plain(text: str | None) -> str:
@@ -30,6 +41,21 @@ def tidy(text: str | None) -> str:
 
 def hazards(text: str) -> list[str]:
     return [name for name, pattern in _HAZARDS.items() if pattern.search(text)]
+
+
+def stated_hazards(text: str) -> list[str]:
+    """Hazards in US and Canadian notices, which mention injuries even when the danger is another one.
+
+    "Falls and injuries" needs a danger such as a fall, a cut or a crash, outside the sentences that only count
+    incidents. A bare "injury" says how bad it could be rather than what could happen, so it counts only when no
+    other hazard is named. The other hazards are found as usual.
+    """
+    others = [h for h in hazards(text) if h != FALLS]
+    sentences = re.split(r"(?<=[a-z0-9)][.!?])\s+(?=[A-Z])", text)
+    danger = " ".join(s for s in sentences if not _INCIDENTS.search(s))
+    if _FALLS.search(danger) or (not others and re.search(r"(?i)\binjur", danger)):
+        return [h for h in HAZARDS if h in others or h == FALLS]
+    return others
 
 
 def valid_gtin(code: str) -> bool:
