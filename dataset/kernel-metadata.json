@@ -1,0 +1,11 @@
+{
+  "id": "halcyonvector/who-recalls-a-product-first",
+  "title": "Who recalls a product first",
+  "code_file": "starter.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": false,
+  "enable_gpu": false,
+  "enable_internet": false,
+  "dataset_sources": ["halcyonvector/product-recalls-matched-us-eu-uk-canada"]
+}

@@ -5,6 +5,7 @@ __pycache__/
 node_modules/
 site/dist/
 data/raw/
+data/kaggle/
 ROADMAP.md
 SPEC.md
 .claude/

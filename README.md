@@ -8,6 +8,8 @@ Built with Python, pandas and scikit-learn for the matching and analysis, and Re
 
 **Live page:** [halcyonvector.github.io/Cross-Border-Recall-Tracker](https://halcyonvector.github.io/Cross-Border-Recall-Tracker/)
 
+**Dataset:** [Product Recalls Matched: US, EU, UK and Canada on Kaggle](https://www.kaggle.com/datasets/halcyonvector/product-recalls-matched-us-eu-uk-canada), with a [starter notebook](https://www.kaggle.com/code/halcyonvector/who-recalls-a-product-first)
+
 ![A baggage scanner drawn as a conveyor belt. Closed boxes wait on either side and the one inside shows an X-ray drawing of a mountain bike marked "Falls and injuries". Below, day counters show that Canada acted on day 0, the US on day 7 and the UK on day 11, with no matching EU notice.](docs/screenshots/scanner.jpg)
 
 ![Four inspection trays for Canada, the UK, the US and the EU. A year after a recall in the US, most products are still specks in the US tray, hundreds of small product drawings have reached Canada, and a few dozen the UK and EU.](docs/screenshots/a-year-later.jpg)
@@ -134,6 +136,7 @@ data/notices/     cleaned notices, one file per regulator and month
 data/labels/      pairs of notices read by hand
 data/predictions/ log of every chance given, before the outcome is known
 site/             the page and the figures it reads
+dataset/          the public dataset and its starter notebook
 tests/            parsing, matching and analysis tests
 ```
 

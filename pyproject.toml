@@ -8,12 +8,14 @@ dependencies = ["httpx>=0.28", "pandas>=2.2", "scikit-learn>=1.6", "scipy>=1.14"
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.9"]
+dataset = ["matplotlib>=3.9"]
 
 [tool.setuptools]
 packages = ["recalls"]
 
 [tool.ruff]
 line-length = 130
+extend-exclude = ["*.ipynb"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
