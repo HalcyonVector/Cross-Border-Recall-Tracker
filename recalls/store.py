@@ -15,7 +15,9 @@ FOLDER = Path("data/notices")
 
 def read() -> pd.DataFrame:
     rows = [json.loads(line) for path in sorted(FOLDER.glob("*/*.jsonl")) for line in path.open(encoding="utf8")]
-    return pd.DataFrame(rows, columns=COLUMNS)
+    notices = pd.DataFrame(rows, columns=COLUMNS).astype(object)
+    # pandas 3 turns a missing text into NaN, which counts as true, so `x or ""` would let it through.
+    return notices.where(notices.notna(), None)
 
 
 def shown_hazards(notices: pd.DataFrame) -> pd.Series:
