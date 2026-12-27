@@ -1,0 +1,12 @@
+# Built output, generated themes, saved data and prose are left exactly as written.
+dist/
+public/
+src/themes/scanner.css
+src/themes/scanner.css.d.ts
+src/themes/scanner.d.ts
+src/themes/scanner.js
+src/themes/scanner.variants.d.ts
+*.d.ts
+*.json
+*.md
+*.html

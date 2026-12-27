@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "lint": "oxlint --deny-warnings && prettier --check .",
+    "format": "prettier --write ."
   },
   "license": "MIT",
   "author": "Sagnik (https://github.com/HalcyonVector)",
@@ -21,6 +23,8 @@
   "devDependencies": {
     "@astryxdesign/cli": "^0.7.33",
     "@vitejs/plugin-react": "^6.4.0",
+    "oxlint": "^1.99.0",
+    "prettier": "^3.10.3",
     "vite": "^8.4.5"
   }
 }

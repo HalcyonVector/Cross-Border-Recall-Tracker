@@ -28,7 +28,9 @@ export function useUrlState(name, initial, allowed) {
 }
 
 export function useReducedMotion() {
-  const [still, setStill] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [still, setStill] = useState(
+    () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
   useEffect(() => {
     const query = window.matchMedia('(prefers-reduced-motion: reduce)');
     const change = () => setStill(query.matches);
@@ -41,7 +43,9 @@ export function useReducedMotion() {
 // Runs draw(seconds since the last frame) on every frame, but only while the element is on screen.
 export function useFrames(ref, draw) {
   const latest = useRef(draw);
-  useEffect(() => { latest.current = draw; });
+  useEffect(() => {
+    latest.current = draw;
+  });
   useEffect(() => {
     let frame = 0;
     let before = 0;
@@ -57,7 +61,10 @@ export function useFrames(ref, draw) {
       frame = requestAnimationFrame(tick);
     });
     watch.observe(ref.current);
-    return () => { watch.disconnect(); cancelAnimationFrame(frame); };
+    return () => {
+      watch.disconnect();
+      cancelAnimationFrame(frame);
+    };
   }, [ref]);
 }
 

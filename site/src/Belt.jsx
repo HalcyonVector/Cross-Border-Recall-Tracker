@@ -8,10 +8,20 @@ import { PLACE, REGULATORS, date, recent } from './data';
 // The newest product of each kind that someone was slow to act on, oldest first.
 const cargo = (() => {
   const kinds = new Set();
-  return recent.toReversed().filter((p) => {
-    if (p.last < 10 || p.last > 900 || p.kind === 'parcel' || p.name.length > 70 || kinds.has(p.kind)) return false;
-    return kinds.add(p.kind);
-  }).slice(0, 24);
+  return recent
+    .toReversed()
+    .filter((p) => {
+      if (
+        p.last < 10 ||
+        p.last > 900 ||
+        p.kind === 'parcel' ||
+        p.name.length > 70 ||
+        kinds.has(p.kind)
+      )
+        return false;
+      return kinds.add(p.kind);
+    })
+    .slice(0, 24);
 })();
 
 const MOVE = 1.9; // seconds for the belt to bring the next box
@@ -60,7 +70,9 @@ export function Belt() {
     setAt(r.to);
   };
 
-  useEffect(() => { document.fonts.load('700 20px B612'); }, []);
+  useEffect(() => {
+    document.fonts.load('700 20px B612');
+  }, []);
 
   useFrames(canvas, (dt) => {
     const r = run.current;
@@ -92,7 +104,8 @@ export function Belt() {
     ctx.clearRect(0, 0, w, h);
 
     const visible = [];
-    for (let i = Math.floor(position - w / gap / 2 - 1); i <= position + w / gap / 2 + 1; i += 1) visible.push([i, w / 2 + (position - i) * gap]);
+    for (let i = Math.floor(position - w / gap / 2 - 1); i <= position + w / gap / 2 + 1; i += 1)
+      visible.push([i, w / 2 + (position - i) * gap]);
 
     // Outside the scanner each product is a closed box.
     ctx.save();
@@ -100,7 +113,8 @@ export function Belt() {
     ctx.rect(0, 0, left, h);
     ctx.rect(right, 0, w - right, h);
     ctx.clip();
-    for (const [i, x] of visible) drawBox(ctx, cargo[wrap(i)], x - box / 2, floor - box * 0.86, box);
+    for (const [i, x] of visible)
+      drawBox(ctx, cargo[wrap(i)], x - box / 2, floor - box * 0.86, box);
     ctx.restore();
 
     // Inside it the beam passes over the box, and the product shows through wherever it has been.
@@ -124,7 +138,13 @@ export function Belt() {
       ctx.strokeStyle = '#ef7d0e66';
       ctx.lineWidth = 2;
       ctx.strokeRect(x - box / 2, floor - box * 0.86, box, box * 0.86);
-      ctx.drawImage(sprite(cargo[wrap(i)].kind, 720), x - box * 0.41, floor - box * 0.84, box * 0.82, box * 0.82);
+      ctx.drawImage(
+        sprite(cargo[wrap(i)].kind, 720),
+        x - box * 0.41,
+        floor - box * 0.84,
+        box * 0.82,
+        box * 0.82,
+      );
       ctx.restore();
       if (seen > 0 && seen < 1) {
         const glow = ctx.createLinearGradient(beam - box * 0.22, 0, beam, 0);
@@ -160,7 +180,9 @@ export function Belt() {
       for (let k = 0; k < 6; k += 1) {
         const strip = strips.current[e * 6 + k];
         const x = edge + (k - 2.5) * 13;
-        const pushed = visible.some(([, c]) => Math.abs(c - x) < box / 2 + 6) ? way * box * 0.13 : 0;
+        const pushed = visible.some(([, c]) => Math.abs(c - x) < box / 2 + 6)
+          ? way * box * 0.13
+          : 0;
         for (let rest = still ? 0 : dt; rest > 0; rest -= 1 / 120) {
           strip.v += ((pushed - strip.x) * (70 + k * 6) - strip.v * 5) / 120;
           strip.x += strip.v / 120;
@@ -197,23 +219,45 @@ export function Belt() {
 
   return (
     <div className="belt">
-      <canvas ref={canvas} role="img" aria-label={`A baggage scanner with recalled products passing through. In the scanner: ${p.name}. The drawing shows the kind of product.`} />
+      <canvas
+        ref={canvas}
+        role="img"
+        aria-label={`A baggage scanner with recalled products passing through. In the scanner: ${p.name}. The drawing shows the kind of product.`}
+      />
       <div className="docket inner">
         <div className="item">
           <p className="name">{p.name}</p>
           <div className="controls">
             <Button label="Previous" variant="secondary" size="sm" onClick={() => go(-1)} />
-            {!still && <Button label={playing ? 'Pause' : 'Play'} variant="secondary" size="sm" onClick={() => setPlaying(!playing)} />}
+            {!still && (
+              <Button
+                label={playing ? 'Pause' : 'Play'}
+                variant="secondary"
+                size="sm"
+                onClick={() => setPlaying(!playing)}
+              />
+            )}
             <Button label="Next" variant="secondary" size="sm" onClick={() => go(1)} />
           </div>
         </div>
         <ul>
           {REGULATORS.map((c) => (
-            <li key={c} ref={(node) => { days.current[c] = node; }} data-state="waiting">
+            <li
+              key={c}
+              ref={(node) => {
+                days.current[c] = node;
+              }}
+              data-state="waiting"
+            >
               <b aria-hidden="true">Day 0</b>
               <span>{PLACE[c]}</span>
-              {p.lag[c] === undefined ? <small>no matching notice found</small>
-                : <small><Out href={p.seen[c][1]}>recalled {date(p.seen[c][0])}</Out></small>}
+              {p.lag[c] === undefined ? (
+                <small>no matching notice found</small>
+              ) : (
+                <small>
+                  <Out href={p.seen[c][1]}>recalled {date(p.seen[c][0])}</Out>
+                </small>
+              )}
             </li>
           ))}
         </ul>
